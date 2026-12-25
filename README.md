@@ -6,9 +6,7 @@ How Phantasy Star (Sega, 1987) fits in 512 KB, and a way to explore its resource
 
 ## The explorer
 
-**Use it online: <https://phverhelst.github.io/game-archaeology-ms-phantasy-star/explorer/>**
-
-Or open `explorer/index.html` in a browser. Either way, choose your Phantasy Star ROM (`.sms`, or a `.zip` containing it). It is a single self-contained page: the ROM is read locally and sent nowhere. The USA/Europe and Japanese versions can be loaded together.
+**[Open it online](https://phverhelst.github.io/game-archaeology-ms-phantasy-star/explorer/)**, or open `explorer/index.html` from a copy of this repository, and choose your Phantasy Star ROM (`.sms`, or a `.zip` containing it). It is a single self-contained page: the ROM is read locally and sent nowhere. The USA/Europe and Japanese versions can be loaded together.
 
 You can walk through the 61 dungeon floors and the three planets, simulate battles, play the 182 scenes, listen to the music on both sound chips, and read or run 449 named routines.
 
