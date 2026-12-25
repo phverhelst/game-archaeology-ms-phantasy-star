@@ -1,0 +1,13 @@
+# ROMs and extracted resources: never in the repository
+rom/*
+!rom/README.md
+extracted/
+*.sms
+*.zip
+__pycache__/
+dungeon_reference
+reference.txt
+battle_reference
+map_reference
+fm_reference
+cpu_reference

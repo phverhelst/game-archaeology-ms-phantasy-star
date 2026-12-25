@@ -1,0 +1,20 @@
+# Routines specific to the Japanese version: address	name	area	state	role
+01D3	Frame_Logo	Display	R	Interrupt job of the welcome mode: sprites, colours and countdown.
+035F	DetectConsole	Core	R	Tells Japanese and export consoles apart by testing the controller lines.
+040F	PlaceRectangleOffset	Display	R	Places a rectangle of tiles whose high byte comes from $C210.
+043C	Tiles1Plane	Display	R	Sends tiles drawn on a single bitplane. Not used in the Western version.
+0689	Mode_Welcome	Core	R	Waits for a button or the end of the countdown, then moves on to the title.
+0717	Welcome_Colours	Palette	R	Runs through eight colour steps.
+81C8	FM_FadeVolume	Sound	?	Applies an FM channel's volume during a fade.
+8272	FM_MuteChannel	Sound	R	Silences a channel of the FM chip.
+8292	FM_Rhythm	Sound	R	Sets nine registers: the FM chip switches to percussion mode.
+8608	FM_ChannelRhythm	Sound	R	Advances the FM percussion channel (register 14).
+8636	FM_RhythmRead	Sound	R	Reads the percussion score.
+8664	FM_ChannelNote	Sound	R	Advances an FM melodic channel.
+8748	FM_Volume	Sound	R	Sends a channel's instrument and volume.
+8855	FM_Octave	Sound	R	Converts an SN76489 period into an FM octave and frequency.
+88F8	FM_UserInstrument	Sound	R	Writes eight bytes of custom instrument. No tune uses it.
+891C	Cmd_EF_FM	Sound	R	Volume command, FM version.
+8AE2	FM_Send	Sound	R	Sends a byte made of two halves to the FM port.
+8B34	FM_Wait	Sound	R	Gives the FM chip time to register a write.
+8BD9	PSG_ChannelNote	Sound	R	Advances a melodic channel of the SN76489.

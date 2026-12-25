@@ -1,0 +1,83 @@
+# address	content
+C002	current music
+C004	sound request
+C009	sound fade speed
+C00A	sound fade step
+C200	copy of VDP register 0
+C201	copy of VDP register 1
+C202	game mode
+C204	buttons held
+C205	buttons just pressed
+C208	job requested from the interrupt
+C20A	0: 50 Hz, otherwise 60 Hz
+C20B	Reset button state
+C20C	random seed
+C212	pause
+C21B	fade in progress
+C220	palette on screen
+C240	target palette
+C267	current character
+C268	cursor visible
+C269	cursor position
+C26B	current menu choice
+C26E	last menu choice
+C299	inventory page
+C29B	address of the chosen item
+C29D	battle in progress
+C29E	backdrop (0: dungeon)
+C29F	monster attack being animated
+C2A0	turn order of the twelve fighters
+C2AC	chosen actions
+C2BE	flashes left
+C2C2	character named in the text
+C2C4	current item
+C2C5	number to display
+C2C7	number of monsters
+C2C8	monster name
+C2D0	experience to gain
+C2D3	text box open
+C2D4	battle interrupted
+C2D8	action requested on leaving the menu
+C2DB	script number
+C2DC	picture of the person spoken to
+C2DD	money in the chest
+C2DF	item in the chest
+C2E0	chest trap
+C2E1	dungeon cell of the object
+C2E6	monster
+C2E7	chance of escape
+C2E8	monster behaviour
+C2E9	journey requested
+C2EC	requests for the roadpass
+C2ED	the blow landed
+C2EE	character targeted
+C2EF	magic protection
+C2F1	monster noise
+C300	horizontal scroll
+C301	horizontal position
+C304	vertical scroll
+C305	vertical position
+C308	planet
+C309	place
+C30A	direction in dungeon
+C30C	cell in dungeon
+C30D	dungeon floor
+C30E	vehicle
+C315	dungeon lit
+C316	mode to resume
+C317	last church
+C400	Alis: record
+C410	Myau: record
+C420	Odin: record
+C430	Noah: record
+C440	first monster: record
+C4C0	inventory
+C4E0	mesetas
+C4E2	number of items
+C4F0	party size
+C500	adventure flags
+C800	first sprite record
+C900	sprite list
+D000	tilemap being prepared
+FFFC	save memory control
+FFFF	bank visible at $8000

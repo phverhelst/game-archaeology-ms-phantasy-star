@@ -1,0 +1,450 @@
+# address	name	area	state	role   (state: V checked by comparing execution, R read, ? role uncertain; $8000 and above: bank 12)
+0000	Startup	Core	R	Disables interrupts, sets the stack at $CB00, jumps to initialisation ($0087) and then to the main loop.
+0008	SetVideoAddress	Display	R	Sends DE to port $BF: sets the write address in video memory, or writes a VDP register. Called everywhere through RST 8.
+0038	Interrupt	Core	R	Reads the VDP status and moves on to end-of-frame handling ($0103).
+003E	ScreenOff	Display	R	Clears bit 6 of VDP register 1.
+0045	ScreenOn	Display	R	Sets bit 6 of VDP register 1.
+0052	WaitFrame	Core	R	Stores the number of the wanted job in $C208 and waits until the interrupt has done it. This is the game's clock.
+0066	PauseButton	Core	R	Non-maskable interrupt: toggles pause, only on the map, in a dungeon, in a spaceship or in a dialogue.
+00E6	JumpByTable	Core	R	Jumps to entry A of the table pointed to by HL.
+00F1	PauseLoop	Core	R	Waits until the player resumes; silences the sound.
+0159	Frame_ScreenOn	Display	R	Interrupt job 20: turns the screen on.
+015F	Frame_Fades	Display	R	Job 22: sprites, fade, flash and upload of the 32 colours.
+01A7	Frame_SoundOnly	Display	R	Jobs 0 to 6: only advances the music.
+01AD	Frame_Menu	Display	R	Job 8: scrolling, sprites, animated backdrop, controller, cursor, sound.
+01D1	Frame_Monster	Display	R	Job 10: like the menu, without controller or cursor.
+01EF	Frame_Dungeon	Display	R	Job 12: copies 24 rows of tilemap from $D000. Shows a dungeon view.
+0235	Frame_Map	Display	R	Job 14: scrolling, heroes, map edge, animated sea and lava, controller.
+025F	Frame_Full24	Display	R	Job 16: colours, sprites and 24 rows of tilemap.
+029F	Frame_Full28	Display	R	Job 18: same with 28 rows, for the scrolling map.
+02E5	Sound_Tick	Sound	R	Selects bank 12 and advances the driver by one frame ($8043).
+02ED	Sound_Init	Sound	R	Selects bank 12 and resets the driver.
+02F5	Sound_Mute	Sound	R	Selects bank 12 and silences the four channels.
+02FD	ClearThenFadeIn	Display	R	Hides every sprite, then starts a fade-in.
+0318	DetectStandard	Core	R	Counts loop turns between two frames and works out 50 or 60 Hz; result in $C20A.
+0339	ReadPad	Core	R	$C204: buttons held; $C205: buttons just pressed.
+0346	CopyToVideo	Display	R	Copies BC bytes from HL to video address DE.
+035A	ClearTilemap	Display	R	Fills the tilemap with tile 0.
+0363	FillVideo	Display	R	Writes the word HL BC times from video address DE.
+0390	PlaceRectangle	Display	R	Places B rows of C bytes of tilemap, skipping 64 bytes per row.
+03A4	InitVDP	Display	R	Sends ten registers to the VDP. 8 × 8 sprites, tilemap at $3800.
+03CD	TilesRLE_Direct	Display	R	Unpacks tiles to video memory, plane by plane, with the screen off.
+03DA	PlaneRLE_Direct	Display	R	One bitplane of the previous routine.
+03FA	TilesRLE	Display	V	Same unpacking, blocking interrupts for only one byte at a time: usable with the screen on.
+0407	PlaneRLE	Display	V	One bitplane of the previous routine.
+0429	Multiply8	Math	V	HL = H × E, by shifted additions, fully unrolled loop.
+044C	Multiply16	Math	V	DEHL = DE × BC, also unrolled. Used for the experience and money of a group of monsters.
+04FE	Divide	Math	V	HL = HL ÷ E. Only used by chest traps, which take a third of the hit points.
+05B1	Random	Math	V	Advances a 16-bit shift register at $C20C and mixes the result with the R register. Returns one byte.
+05D0	Mode_Init	Core	R	Modes 0 and 1: moves on to loading the title.
+05D6	Mode_Title	Core	R	Mode 3: new game or continue; sets up Alis, her short sword and her leather armour.
+073A	SlotInUse	Saves	R	Tells whether the chosen save slot is taken.
+074D	Mode_LoadTitle	Core	R	Mode 2: unpacks the title screen and starts its music.
+07DA	CheckSaveMemory	Saves	R	Compares the 64-byte signature in save memory; reformats it if it is wrong more than eight times out of sixteen.
+086F	Mode_Ship	Map	R	Mode 5: take-off, crossing space, landing.
+0998	Ship_ScrollPlanet	Map	R	Scrolls the planet vertically while speeding up.
+09E9	Ship_ScrollSpace	Map	R	Scrolls space and changes planet halfway.
+0A31	PlanetColours	Palette	R	Copies the six colours specific to the planet flown over.
+0A5C	Mode_LoadShip	Map	R	Mode 4: prepares the planet of departure.
+0A74	Ship_Destination	Map	R	Prepares the planet of arrival and places the ship on it.
+0B07	DoNothing	Core	R	A bare RET, the target of unused game modes.
+0B08	Mode_Map	Map	R	Mode 9: movement, entrances, encounters, opening the menu.
+0B6A	Mode_LoadMap	Map	R	Mode 8: tiles, heroes, map sheet, palette, music.
+0C97	PlayMusic	Sound	R	Requests a tune, unless it is already playing.
+0CA6	PlaceHeroes	Sprites	R	Places Alis, Noah, Odin and Myau in line, or a vehicle.
+0CE3	PlaceOneHero	Sprites	R	Adds a living character to the line.
+0E8B	Mode_Walkway	Map	R	Mode 15: moving walkways between the towns of Palma and Motavia and their spaceports.
+0ED7	Mode_LoadWalkway	Map	R	Mode 14: prepares the moving walkway.
+0F3C	Mode_Dungeon	Dungeon	R	Mode 11: movement, then the encounter roll, cancelled when facing a wall.
+0F7D	Mode_LoadDungeon	Dungeon	R	Mode 10: floor, light, palette; lit automatically if the party has the magic lamp.
+0FF3	ClearSprites	Sprites	R	Clears the eight sprite records.
+100F	Battle	Battle	V	Loop of a whole battle: choosing actions, turns, victory or defeat.
+1148	Hero_Turn	Battle	V	A character's action: attack, gun, magic, item, or an effort to break free.
+121D	Hero_Strike	Battle	V	Attack and defence rolls, then damage, a glancing blow or a miss.
+125E	Monster_Hurt	Battle	V	Takes hit points from a monster and removes it at zero.
+1279	Roll	Battle	V	Returns between 75 and 100 % of statistic A.
+128C	Monster_Turn	Battle	V	Dispatches to one of the eight behaviours.
+12D4	WearMagicWall	Battle	R	Decides whether the magic protection holds or breaks.
+1305	Monster_Attack	Battle	V	Behaviour 0: hits a random living character. Special case for the gold dragon and Myau.
+1386	Monster_Bind	Battle	V	Behaviour 1.
+13CC	Monster_HealSelf	Battle	V	Behaviour 2.
+13FF	Monster_Enrage	Battle	V	Behaviour 3.
+1421	Monster_Fire	Battle	V	Behaviour 4: two fireballs.
+142C	Fireball	Battle	V	One fireball, 7 to 10 points.
+149D	Monster_Thunder	Battle	V	Behaviour 5: lightning on the whole party.
+1505	Thunder_Damage	Battle	V	Points taken from one character by the lightning.
+151A	Medusa	Battle	V	Behaviour 6: instant death, unless Odin carries the mirror shield.
+1561	Lassic	Battle	V	Behaviour 7: looks for the crystal in the inventory.
+1573	Monster_Strike	Battle	V	A monster's rolls and damage.
+15C2	Hero_Hurt	Battle	V	Takes hit points from a character and kills them at zero.
+15D9	Battle_Tidy	Battle	R	Closes the monster's windows and restores the backdrop.
+15DC	Backdrop_Restore	Display	R	Redraws the dungeon or the scene.
+16B2	Chest_Appear	Items	R	Prepares the chest's tiles and palette.
+16F1	Character_Join	Battle	R	Activates a character at level 1, full hit points and magic.
+170D	Experience_Give	Battle	R	Gives the full experience to each survivor.
+1754	Experience_One	Battle	R	Adds one character's experience, capped at 65,535, and raises them by a single level.
+17BA	Stats_Compute	Battle	V	Attack and defence from level and equipment.
+17E4	Stats_One	Battle	V	The same for one character.
+187A	Alive_Current	Battle	R	Is the current character alive?
+187D	Alive	Battle	V	HL points to record A (heroes 0-3, monsters 4-11); Z if dead.
+188E	Alive_OrMessage	Battle	R	Same, with a message if the character is dead.
+18A9	Effect_Play	Sprites	R	Plays weapon or magic animation A.
+18B9	Animation_Wait	Sprites	R	Waits for an animation to end.
+18CE	Attack_Animate	Sprites	R	Plays the monster's attack and its noise.
+18F2	Order_Shuffle	Battle	V	Shuffles the twelve fighters by random swaps.
+191C	Menu_Attack	Battle	R	Records an attack.
+192B	Menu_Talk	Battle	R	Talking: some monsters answer if Alis's attack matches theirs.
+199C	Menu_Run	Battle	R	Running away: a roll against byte 31 of the monster, plus a free cell in dungeons.
+19DE	Menu_Magic	Magic	R	List of battle spells and check of magic points.
+1AAE	Magic_Empty	Magic	R	Spell 0: loops on itself. The game would freeze if it ever called it.
+1AB1	Choose_Heal	Magic	R	Picks the target of a healing spell.
+1AD0	Choose_NoTarget	Magic	R	Records a spell without a target.
+1ADE	Choose_Help	Magic	R	Picks the target of HELP.
+1AFD	Choose_Caster	Magic	R	Records a spell aimed at its caster or the party.
+1B0D	Magic_CHAT	Magic	R	Talks to monsters that understand.
+1B31	Magic_TELE	Magic	R	Telepathy: always understands those able to speak.
+1B87	Magic_Cost	Magic	R	Subtracts a spell's cost; carry set if there are not enough points.
+1B9E	Menu_Item	Battle	R	Picks an item during a battle.
+1BB9	Action_Store	Battle	R	Stores the action chosen by the current character.
+1BCE	Action_Read	Battle	V	Reads that action back when it is time to act.
+1BE1	Menu_Main	Menus	R	Menu outside battle: status, magic, items, search, save.
+1CA1	Menu_Status	Menus	R	A character's sheet, equipment and spells.
+1CDF	Menu_Save	Saves	R	Copies 1 KB of memory ($C300) into one of the five slots.
+1D4D	Menu_MapMagic	Magic	R	Spells usable outside battle.
+1E24	Magic_EmptyMap	Magic	R	Spell 0 outside battle: the same endless loop.
+1E27	Magic_HEAL	Magic	R	Heals 20 points, outside battle.
+1E2B	Magic_CURE	Magic	R	Heals 80 points, outside battle.
+1E46	Battle_HEAL	Magic	R	Heals 20 points, in battle.
+1E4A	Battle_CURE	Magic	R	Heals 80 points, in battle.
+1E53	Heal_Pay	Magic	R	Pays for the spell, then heals.
+1E5F	Heal	Magic	R	Adds D hit points without exceeding the maximum. Also used by food.
+1E8A	Magic_WALL	Magic	R	Wall against blows.
+1E8E	Magic_PROT	Magic	R	Protection against blows and magic.
+1EA7	Magic_FIRE	Magic	R	Two fireballs of 7 to 10 points.
+1EB2	Projectile	Magic	R	One projectile at a random living monster.
+1EE6	Magic_THUN	Magic	R	Lightning: 25 to 40 points to each monster.
+1EEE	Shoot_Group	Battle	V	Same damage to every monster: guns and lightning.
+1F25	Magic_WIND	Magic	R	Three projectiles of 9 to 12 points.
+1F36	Magic_ROPE	Magic	R	Binds a monster, if its species allows it.
+1F80	Magic_BYE	Magic	R	Certain escape, except from monsters that forbid it.
+1FC0	Magic_HELP	Magic	R	Raises a character's attack by half.
+1FDF	Magic_TERR	Magic	R	Weakens a monster by a quarter; about seven chances in ten, and only if Alis's attack matches its own.
+201C	Magic_TRAP	Magic	R	Disarms the trap of a chest or a cell.
+2064	Magic_EXIT	Magic	R	Returns to the dungeon entrance.
+2091	Magic_OPEN	Magic	R	Opens a magic door.
+20BF	Magic_RISE	Magic	R	Revives a character, full hit points and magic.
+20F8	Magic_ESP	Magic	R	Detects a trap.
+2140	Magic_FLY	Magic	R	Returns to the last church visited.
+2168	Menu_Items	Items	R	Use, equip, drop. Gets out of a vehicle if it is used again.
+2201	Item_Use	Items	R	Dispatches to the item's effect through a 64-entry table.
+228A	Item_NoEffect	Items	R	Equipment: nothing happens.
+2299	Item_Wand	Items	R	In battle, escape like the BYE spell. Not used up.
+22AF	Item_LandRover	Items	R	Boards the LandRover if four neighbouring blocks allow it.
+22E5	Item_Hovercraft	Items	R	Boards the hovercraft near water.
+231A	Item_IceDigger	Items	R	Only on Dezoris.
+2333	Item_Cola	Items	R	Heals 10 points.
+2337	Item_Burger	Items	R	Heals 40 points.
+2369	Item_Flute	Items	R	Plays a tune and leaves the dungeon.
+239D	Item_Flash	Items	R	Lights the dungeon.
+23E2	Item_Escaper	Items	R	Escape, like the wand, but used up.
+23EC	Item_Transfer	Items	R	Returns to the last church.
+2416	Item_MagicHat	Items	R	Talks to monsters, like the CHAT spell.
+242F	Item_Alsulin	Items	R	Brings petrified Odin back to life and adds him to the party.
+2491	Item_Polymtrl	Items	R	Frees Hapsby.
+24BE	Others_Alive	Items	R	Is anyone other than Myau alive?
+24E9	Item_DungeonKey	Items	R	Opens a locked door.
+2524	Item_Sphere	Items	R	Telepathy in battle, trap detection otherwise.
+2537	Item_Torch	Items	R	Lights the Laerma tree; the laconia pot is needed to keep the nuts.
+2589	Item_Prism	Items	R	Reveals the castle in the sky.
+25C3	Item_Nuts	Items	R	Transforms Myau and carries the party to the castle in the sky.
+2613	Item_Hapsby	Items	R	A message; Hapsby is needed for the spaceship.
+2631	Item_Compass	Items	R	Gives the direction in dungeons.
+267C	Item_MiracleKey	Items	R	Opens locked doors and magic doors.
+26B0	Item_Unusable	Items	R	Items that act simply by being carried.
+26C8	Item_Equip	Items	R	Swaps with the current equipment if the character can wear it.
+2752	Item_Drop	Items	R	Refuses items marked as essential.
+277C	Inventory_Remove	Items	R	Removes the current item.
+277F	Inventory_RemoveAt	Items	R	Removes the item pointed to and closes up the list.
+279F	Inventory_Add	Items	R	Adds an item; offers to drop one if the 24 places are taken.
+282E	Inventory_Find	Items	R	Looks for item A; Z if found. With A = 0 it returns a free place.
+2839	Menu_Search	Items	R	Searches the ground: flute, mirror shield, Hapsby, hovercraft.
+28DB	Chest_Offer	Items	R	Asks whether to open the chest.
+2950	Chest_Trap	Items	R	Applies the trap to the whole party or to one character.
+2966	Trap_Hurt	Items	R	Takes a third of the remaining hit points.
+297A	Money_Add	Items	R	Caps at 65,535 mesetas.
+298D	Hospital	Shops	R	One meseta per missing hit point or magic point.
+2A6D	Party_Restore	Shops	R	Full hit points and magic for the living.
+2A85	Church	Shops	R	Remembers the town, revives for 20 mesetas per level, announces the missing experience.
+2B58	Church_Levels	Shops	R	Goes through the four characters.
+2B84	Church_Level	Shops	R	Works out one character's missing experience.
+2BC0	Armoury	Shops	R	Buying, then the secret sale of the roadpass on the third request.
+2C8F	FoodShop	Shops	R	Same purchase, different greeting.
+2C98	SecondHand	Shops	R	Buying and selling, at the price in table $B82F of bank 3.
+2D19	YesNo	Menus	R	Yes or no window; Z for yes.
+2D25	Wait_Button	Menus	R	Waits for a button.
+2D33	Wait_Half	Menus	R	Half a second, cut short by a button.
+2D37	Wait_Three	Menus	R	Three seconds, cut short by a button.
+2D47	Wait_208	Menus	R	208 frames.
+2D49	Wait_B	Menus	R	B frames.
+2D51	Menu_Select	Menus	R	Loop of every menu: up, down, confirm, cancel.
+2DA5	List_Select	Menus	R	Same loop with paging, for the inventory.
+2E62	Cursor_Blink	Menus	R	Erases and redraws the cursor, called by the interrupt.
+2EAC	Window_Name	Windows	R	Name of the current character.
+2ECD	Window_NameClose	Windows	R	Closes that window.
+2ED9	Window_Party	Windows	R	Hit points and magic of the four characters.
+2F16	Window_One	Windows	R	Hit points and magic of one character.
+2F6D	Window_OneFast	Windows	R	Same, without the opening effect.
+2F93	Window_Target	Windows	R	Shows only the targeted character and puts their record in IX.
+2FD8	Number_Wide	Windows	R	Eight-tile caption and three-digit number.
+2FE1	Number	Windows	R	Four-tile caption and three-digit number.
+3036	Number_Five	Windows	R	Five-digit number, by subtracting 10,000, 1,000, 100…
+30B7	Window_PartyClose	Windows	R	Closes the party window.
+30C3	Window_Battle	Windows	R	Opens the battle menu.
+30D5	Window_BattleRedraw	Windows	R	Redraws it at once.
+30E1	Window_BattleClose	Windows	R	Closes it.
+30ED	Window_MonsterSave	Windows	R	Keeps the backdrop under the monster's windows.
+3105	Window_Monster	Windows	R	Name and hit points of the monsters. Nothing for Dark Falz's hit points.
+315C	Text_Eight	Text	R	One line of eight letters in a window.
+319E	Window_MonsterClose	Windows	R	Closes the monster's windows.
+31CF	Dialogue	Text	R	Opens the text box and interprets the text: names, numbers, pages, pauses.
+32FB	Text_Digit	Text	R	One digit in a dialogue, without leading zeros.
+333E	Text_Word	Text	R	One dictionary word: codes $80 to $FF stand for a whole word.
+336C	Text_Name	Text	R	A name ended by code $65.
+337D	Text_Narration	Text	R	Text without a window, under the illustrations.
+33D6	Text_Letter	Text	R	One letter in two tiles, then one frame of waiting: this sets the text speed.
+342C	Text_ScrollTwo	Text	R	Scrolls the text up two rows.
+3439	Text_Scroll	Text	R	Reads the screen back and places it one row higher.
+3464	Dialogue_Close	Text	R	Closes the text box if it is open.
+3478	Window_Spells	Windows	R	List of known spells.
+34C9	Window_SpellsClose	Windows	R	Closes it.
+34D5	Inventory_Choose	Windows	R	Opens the inventory and returns the chosen item.
+3521	Inventory_Open	Windows	R	Keeps the backdrop and draws the list.
+352D	Inventory_Page	Windows	R	Eight items and the money.
+356B	Text_Item	Text	R	Name of an item in a list.
+35BC	Money_Wide	Windows	R	Money, wide version.
+35C4	Money_Line	Windows	R	Money, one line.
+3645	Digit	Text	R	One digit tile; hides leading zeros.
+3656	Inventory_Close	Windows	R	Closes the inventory.
+3665	Character_Choose	Windows	R	Asks which character, on the left.
+3682	Character_ChooseTarget	Windows	R	Asks which character, on the right.
+369F	Character_List	Windows	R	Draws the list according to party size.
+36BB	Character_Close	Windows	R	Closes the left list.
+36CC	Character_CloseTarget	Windows	R	Closes the right list.
+36DD	Window_Menu	Windows	R	Opens the main menu.
+36EF	Window_MenuRedraw	Windows	R	Redraws it.
+36FB	Window_MenuClose	Windows	R	Closes it.
+3707	Window_Equipment	Windows	R	A character's weapon, armour and shield.
+374D	Window_EquipmentClose	Windows	R	Closes it.
+3759	Window_ItemAction	Windows	R	Use, equip, drop.
+376B	Window_ItemActionClose	Windows	R	Closes it.
+3777	Window_BuySell	Windows	R	Choice at the second-hand shop.
+3797	Window_BuySellClose	Windows	R	Closes it.
+37A3	Window_YesNo	Windows	R	Draws and reads the yes or no choice.
+37C3	Window_YesNoClose	Windows	R	Closes it.
+37CF	Window_Stats	Windows	R	Level, experience, attack, defence, maximums, money.
+38C1	Window_StatsClose	Windows	R	Closes it.
+38CD	Window_ShopSave	Windows	R	Keeps the backdrop under the shopping list.
+38D9	Window_Shop	Windows	R	Three articles and their prices.
+393A	Shop_Article	Windows	R	One article and its price.
+3999	Window_ShopClose	Windows	R	Closes it.
+39A5	Window_Saves	Saves	R	Opens the list of slots.
+39B1	Save_Choose	Saves	R	Reads the list, drawn in the save memory itself.
+39DD	Window_SavesClose	Saves	R	Closes it.
+39E9	Window_Money	Windows	R	Opens the money window.
+39F7	Window_MoneyUpdate	Windows	R	Updates it.
+3A12	Window_MoneyClose	Windows	R	Closes it.
+3A21	Choose_Planet	Windows	R	Choice of Hapsby's destination.
+3A57	Window_Unroll	Windows	R	Places a frame taken from bank 27, one row per frame: the opening effect.
+3A68	Rectangle_Unroll	Windows	R	Same effect, current bank.
+3A83	Window_Place	Windows	R	Places a frame in one go.
+3AA6	Rectangle_ReadBack	Windows	R	Reads video memory back so that a window can be closed again.
+3B9C	Mode_Scene	Scenes	R	Mode 13: starts the wanted shop, inhabitant or battle.
+3C52	Mode_LoadScene	Scenes	R	Mode 12: backdrop of the scene according to the terrain.
+3D36	Scene_Tilemap	Scenes	R	Reloads only the backdrop's tilemap.
+3D47	Scene_Load	Scenes	R	Palette, tiles and tilemap of one of the 32 backdrops.
+3EB9	Mode_EnterName	Saves	R	Mode 17: on-screen keyboard to name the save.
+402C	KeyRepeat	Saves	R	Controller auto-repeat.
+4034	Mode_LoadName	Saves	R	Mode 16: prepares that screen.
+40C5	Name_Cursors	Saves	R	Places the cursor sprites.
+4117	Name_Position	Saves	R	Screen address of the current letter.
+413A	Name_Tiles	Saves	R	The two tiles of a letter.
+414F	Name_Write	Saves	R	Writes the letter on screen.
+4166	Name_Backdrop	Saves	R	Unpacks the keyboard backdrop.
+41C8	Name_Column	Saves	R	Fills a column of the frame.
+41D5	Name_Row	Saves	R	Fills a row of the frame.
+41DB	Name_Keyboard	Saves	R	Places the letters of the keyboard.
+42AC	Scene_Opening	Scenes	R	Opening: space, the town, the death of Nero.
+43AA	Opening_Scroll	Scenes	R	Scrolls space towards Palma.
+4517	Scene_Myau	Scenes	R	Flight of winged Myau.
+467C	Picture_Frame	Scenes	R	Prepares the screen for the illustrations.
+46D1	Picture	Scenes	R	Shows illustration A.
+474B	Script_Start	Scenes	R	Starts inhabitant script $C2DB.
+4769	Script_Jump	Scenes	R	Jumps through the table of the 182 scripts.
+54EF	Script_Battle	Scenes	R	Battle from a script; abandons the script on defeat.
+5546	Hapsby_Receive	Scenes	R	Adds Hapsby to the inventory.
+575A	Dialogue_B2	Text	R	Numbered line from bank 2: HL is twice its number.
+576A	Sprites_Prepare	Sprites	V	Animates the eight records, sorts them by height and builds the sprite list.
+5818	Sprite_Clear	Sprites	R	Resets a record.
+5853	Sprite_Compose	Sprites	V	Adds the pieces of a record to the list.
+588B	Sprites_Send	Sprites	R	Sends positions and tiles of the 64 sprites to the VDP.
+589E	Copy128	Display	R	128 OUTI in a row. Faster than a loop.
+591E	Copy64	Display	R	64 bytes.
+595E	Copy32	Display	R	32 bytes.
+599F	Hero1_Init	Sprites	R	Alis's record on the map.
+59D4	Hero1_Walk	Sprites	R	Alis walking.
+59E0	Hero2_Init	Sprites	R	Noah's record.
+59E5	Hero2_Walk	Sprites	R	Noah walking.
+59F1	Hero3_Init	Sprites	R	Odin's record.
+59F6	Hero3_Walk	Sprites	R	Odin walking.
+5A02	Hero4_Init	Sprites	R	Myau's record.
+5A07	Hero4_Walk	Sprites	R	Myau walking.
+5A4F	Vehicle_Init	Sprites	R	A vehicle's record.
+5A70	Vehicle_Animate	Sprites	R	Turns the vehicle.
+5A76	Vehicle_Image	Sprites	R	Picks the image according to direction.
+5A98	Hero_Follow	Sprites	R	Walking in line: each one takes over the direction of the one ahead.
+5B5C	Hero_Advance	Sprites	R	Catches up with the scrolling to stay in line.
+5B6B	Hero_Shift	Sprites	R	Shifts a record by one or two pixels.
+5B87	Effect_Init	Sprites	R	Loads the tiles and noise of a weapon or spell.
+5BCE	Effect_Animate	Sprites	R	Runs through the images of the effect.
+5BD4	Effect_Image	Sprites	R	Next image of the effect.
+5C63	Chest_Init	Sprites	R	Places the chest and draws its trap at random.
+5C99	Chest_Animate	Sprites	R	Opening, then explosion or arrow.
+5C9F	Chest_Image	Sprites	R	Next image of the chest.
+5D30	Flight_Init	Sprites	R	Winged Myau takes off.
+5D5B	Flight_Animate	Sprites	R	Myau's flight.
+5D61	Flight_Image	Sprites	R	Next image of the flight.
+5DA0	Monster_Animate	Sprites	R	A monster's sprite.
+5DA7	Monster_Idle	Sprites	R	Animates only during an attack.
+5DB1	Monster_Image	Sprites	R	Next image, read from a list in bank 3.
+5E2B	Sprite_Static	Sprites	R	Motionless sprite.
+5E2E	MonsterMagic_Init	Sprites	R	Loads a monster's fire or lightning.
+5E72	MonsterMagic_Animate	Sprites	R	Animates it.
+5E78	MonsterMagic_Image	Sprites	R	Next image.
+5EAE	Lassic_Animate	Sprites	R	Animation specific to Lassic.
+5EB5	Lassic_Image	Sprites	R	Aims at the place of the character being hit.
+5EEA	DarkFalz_Animate	Sprites	R	Animation specific to Dark Falz.
+5EF1	DarkFalz_Image	Sprites	R	Next image of Dark Falz.
+5F63	Encounter_Map	Map	V	Rolls an encounter according to zone and terrain.
+5FD8	Encounter_Group	Battle	V	Draws one monster out of the eight in a group.
+5FFE	Monster_Load	Battle	V	Loads record, tiles, palette, count, experience and money.
+60FD	Monster_Layout	Sprites	V	Lays out the monster's sprites and backdrop piece.
+615A	Monster_Backdrop	Sprites	V	Places that piece, except its empty cells.
+617D	Inhabitant_Load	Scenes	R	Loads the picture of the person spoken to.
+61F5	Hero_Tiles	Sprites	R	Sends a hero's tiles only if their image has changed.
+6229	Hero_Tiles1	Sprites	R	Alis: 192 bytes.
+6246	Hero_Tiles2	Sprites	R	Noah.
+6263	Hero_Tiles3	Sprites	R	Odin.
+6280	Hero_Tiles4	Sprites	R	Myau: 128 bytes.
+6293	Hero_Tiles5	Sprites	R	Vehicles: 512 bytes.
+62BC	Map_Animate	Display	R	Sea, shore, lava and road, by sending their tiles again.
+630A	Map_AnimateOne	Display	R	One of these animations, at its own pace.
+63A5	Backdrop_Animate	Display	R	Animated battle backdrop, according to terrain.
+63CE	Backdrop_Static	Display	R	Nothing to animate.
+63CF	Backdrop_Sea	Display	R	Waves, nine steps.
+63F6	Backdrop_Shore	Display	R	Shore, fourteen steps.
+6442	Backdrop_Lava	Display	R	Six steps.
+64A3	Backdrop_Glints	Palette	R	Makes the water sparkle by changing three colours.
+64CF	Backdrop_Glow	Palette	R	Makes four colours blink.
+65EE	Dungeon_Move	Dungeon	R	Reads the controller in a dungeon, after checking for a fall.
+661C	Dungeon_Fall	Dungeon	R	Fall to the floor below: the screen scrolls.
+6758	Dungeon_Forward	Dungeon	V	One step forward: five images, then the position.
+6792	Dungeon_Back	Dungeon	V	One step back.
+67B7	Dungeon_Left	Dungeon	V	Quarter turn left; picks the variant according to the walls.
+67E2	Dungeon_Right	Dungeon	V	Quarter turn right.
+681B	Dungeon_OpenDoor	Dungeon	R	Three opening steps, four frames each.
+684A	Dungeon_PitAhead	Dungeon	R	Is the cell ahead a pit?
+687A	Dungeon_CanRun	Dungeon	R	Is there a free cell behind or to the sides?
+6963	Dungeon_Object	Dungeon	R	Chest, battle or scene on the cell.
+6A2F	Dungeon_Scene	Dungeon	R	Starts a scene.
+6A58	Dungeon_Sequence	Dungeon	V	Plays a sequence of images.
+6AE5	Dungeon_Image	Dungeon	V	One image, then waits for the screen.
+6AED	Dungeon_Compose	Dungeon	V	Decodes image and tilemap, then adds the pieces.
+6B3A	Dungeon_TilemapOnly	Dungeon	R	Composes again without reloading the tiles.
+6B62	TilemapRLE	Display	V	Unpacks a tilemap: low bytes, then high bytes.
+6B6E	TilemapRLE_Half	Display	V	One half.
+6B8E	Dungeon_Tiles	Display	V	Three-plane tiles; recomputes the fourth.
+6BCA	Dungeon_Cell	Dungeon	V	Type of relative cell B.
+6BE9	Dungeon_RawCell	Dungeon	V	Same, with the object and exit bits.
+6C46	Dungeon_Pieces	Dungeon	V	Picks the wall pieces to place.
+6D13	Pieces_Back	Dungeon	V	Back wall, then door or stairs.
+6D21	Pieces_One	Dungeon	V	One piece, under a condition.
+6D34	Pieces_SideClosed	Dungeon	V	Side opening in front of a closed back.
+6D45	Pieces_SideOpen	Dungeon	V	Side opening in front of an open back.
+6D56	Dungeon_Floor	Dungeon	V	Unfolds the floor's 128 bytes into 256 cells.
+6D7F	Dungeon_Palette	Palette	V	Colours of the floor, or black without light.
+6DE2	Dungeon_Music	Sound	R	Music of the floor.
+6E4C	Dungeon_Door	Dungeon	V	Places a door or stairs straight ahead.
+6E64	CopyRectangle	Display	V	Copies a rectangle into the tilemap held in RAM.
+7143	Map_Move	Map	R	Movement, registers preserved.
+714D	Map_Scroll	Map	R	Scrolls in the direction held, after checking for obstacles.
+723D	Map_Blocks	Map	V	Unpacks the four screens around the player.
+728A	Map_Screen	Map	V	Unpacks one screen of 192 blocks.
+733A	Map_Row	Map	R	Prepares a row at the edge of the screen.
+73D0	Map_SendEdge	Map	R	Sends the row or column coming into view.
+744B	Map_Fill	Map	V	Builds the whole screen from the blocks.
+74E4	Map_Passable	Map	R	Can the party move, on foot or in a vehicle?
+756C	IceDigger_Dig	Map	R	Destroys the ice in front of the vehicle.
+7602	IceDigger_Around	Map	R	Keeps the occupied cells dug out.
+761F	IceDigger_Cell	Map	R	One of those cells.
+7656	Vehicle_Board	Map	R	Looks for room for a LandRover or an ice digger.
+76C1	Hovercraft_Board	Map	R	Looks for water around the player.
+7732	Vehicle_Leave	Map	R	Looks for a place to step out.
+7764	Map_Block	Map	V	Neighbouring block A and its attributes.
+77AC	Map_Event	Map	R	Entrances, lava, gas, traps, Eppi forest.
+787B	Map_Teleport	Map	R	Teleports the party: map sheet, row, column.
+7A0C	Terrain_Hurt	Map	R	Hurts a character: 2 points per step in lava, 30 in gas.
+7AFD	Fade_OutBackdrop	Palette	R	Fades the 16 backdrop colours to black.
+7B05	Fade_Out	Palette	R	Fades the 32 colours to black.
+7B20	Fade_In	Palette	R	Fade-in.
+7B40	Fade_Step	Palette	R	One step every four frames.
+7B5F	Fade_Darken	Palette	R	Removes red, then green, then blue.
+7B92	Fade_Lighten	Palette	R	Adds blue, then green, then red.
+7BAC	Flash_Monster	Palette	R	The monster being hit blinks white.
+7BC4	Flash_Screen	Palette	R	The screen blinks when the party is hit.
+7BEE	Flash_Step	Palette	R	Alternates white and normal colours.
+7C18	Vehicle_Colours	Palette	R	Rotates three colours: tracks and engine; makes their noise.
+7C85	Odin_Colours	Palette	R	Colours of Odin turning back into flesh.
+7CA6	Laerma_Colours	Palette	R	Colours of the burning tree.
+7CBB	Castle_Colours	Palette	R	The castle in the sky appears.
+7CE4	Lassic_Colours	Palette	R	Lightning of the final scene.
+7CF1	Colours_Sequence	Palette	R	Plays a sequence of colours.
+8000	Driver_Init	Sound	R	Resets the fifteen logical channels and the driver's state.
+801F	Driver_Silence	Sound	R	Sends eight bytes to the PSG: all four channels to zero.
+802D	Driver_ClearState	Sound	R	Clears eleven bytes of state.
+80A4	Sound_Priority	Sound	R	A sound effect channel silences the music channel it replaces.
+80C9	Sound_Tempo	Sound	R	Slows the music by adding one frame of duration at regular intervals.
+80F0	Sound_Fade	Sound	R	Sound fade, in both directions.
+8196	Sound_Resume	Sound	R	Fades back to the previous tune.
+81CD	Sound_FadeOut	Sound	R	Command $D5: starts a fade-out.
+81F0	Sound_StopNoise	Sound	R	Command $D7: stops a continuous noise.
+8205	Sound_FadeBack	Sound	?	Command $D8: fade, then return to the previous tune if it was kept.
+8215	Sound_StopEffects	Sound	R	Command $D6 or $D9: stops the sound effects and gives their channels back to the music.
+8234	Sound_Release	Sound	R	Gives three channels back to the music.
+82EF	Sound_Request	Sound	R	Reads the request left in $C004: music $81-$94, sound effect $A0-$CF, continuous noise $D0-$D4, command $D5-$D9.
+8426	Sound_Address	Sound	R	Address A in a table, returned in BC.
+842F	Sound_AddressHL	Sound	R	The same, returned in HL.
+843C	Sound_PitchEnvelope	Sound	R	Adds the envelope's current value to the frequency: vibrato.
+846D	Score_Read	Sound	R	Reads what comes next in a channel: note, duration or command.
+8509	Score_Note	Sound	R	Converts a transposed note into a frequency.
+8554	Cmd_F1	Sound	R	Command $F1: fade at the given speed.
+855E	Cmd_EE	Sound	R	Command $EE: changes the duration multiplier.
+8566	Cmd_EF	Sound	R	Commands $EF, $FE and $FF: change the volume.
+857E	Cmd_F0	Sound	?	Command $F0: turns two bits of the volume envelope on or off.
+8595	Cmd_FB	Sound	R	Command $FB: transposes.
+85A0	Cmd_FA	Sound	R	Command $FA: duration multiplier.
+85AD	Cmd_F3	Sound	R	Command $F3: noise type; can lock it to channel 3.
+85C1	Cmd_F5	Sound	R	Command $F5: picks the volume envelope.
+85CA	Cmd_F4	Sound	R	Command $F4: picks the pitch envelope.
+85E7	Cmd_F6	Sound	R	Command $F6: jump in the score.
+85ED	Cmd_FC	Sound	R	Command $FC: turns the pitch slide on or off.
+8618	Cmd_FD	Sound	R	Command $FD: reads raw frequencies instead of notes.
+8627	Cmd_F2	Sound	R	Command $F2: end of a channel; gives the place back to the music.
+8687	Cmd_F8	Sound	R	Command $F8: calls a pattern.
+86A2	Cmd_F9	Sound	R	Command $F9: end of the pattern.
+86B5	Cmd_F7	Sound	R	Command $F7: loops a number of times.
+86D0	Channel_Noise	Sound	R	Advances the percussion channel.
+86F9	Noise_Read	Sound	R	Reads its score.
+872D	Noise_Pick	Sound	R	Five percussion sounds, by envelope and volume.
+8772	Channel_Note	Sound	R	Advances a melodic channel: duration, slide, envelopes, volume.
+8812	Channel_Frequency	Sound	R	Sends a 10-bit frequency to the PSG, in two bytes.
+8827	Channel_Volume	Sound	R	Current volume according to the envelope, limited at silence.

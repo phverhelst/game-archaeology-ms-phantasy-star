@@ -1,0 +1,67 @@
+# address	comment placed above the instruction
+05B1	The 16-bit seed is at $C20C.
+05B5	Rotations and XORs combine several bits of the seed into one.
+05C0	That bit goes into the carry…
+05C1	…and ADC HL,HL shifts the seed by one, adding it on the right.
+05C5	Zero would lock the register: start again from a constant.
+05C8	R counts the instructions executed. It makes the draw unpredictable for the player.
+05CB	R only changes the number returned: the stored seed always follows the same sequence.
+0429	D is 0: DE only holds E.
+042C	The top bit of H goes into the carry. If it is 1, E is added. Eight times in a row.
+044C	Same idea on 16 bits. DE loses its bits on the left while the result comes in on the right.
+100F	Lassic and Dark Falz have their own music.
+1025	Starting order: 11, 10, 9… down to 0. Four heroes, eight monsters.
+1034	Start of a turn: is anyone still alive?
+1043	Does anyone still have hit points? Read again each turn.
+1055	Clears the sixteen bytes of chosen actions.
+1074	Choosing actions, one character at a time.
+108A	Byte 13 of the record: turns left bound. A bound character chooses nothing.
+10A6	The menu waits for the controller.
+10AE	Five choices: attack, magic, item, talk, run.
+10BF	5 means a successful escape or an agreement.
+10CE	The twelve fighters are shuffled each turn: there is no speed statistic.
+10D8	0 to 3: a hero. 4 to 11: a monster.
+10E7	After each action, is there a monster left?
+10FC	Then, is there a hero left?
+1121	Cancel goes back to the previous character.
+1148	A character who died since choosing loses their turn.
+1168	Bound: one or two turns are taken off the counter.
+118B	Reads the action back: 1 attack, 3 magic, 4 item.
+11A6	Weapons 9, 11 and 13: the guns, which ignore attack and defence.
+11B5	Random target among eight places; drawn again while the place is empty.
+11CB	$FB means −5, $F6 means −10, $EC means −20.
+121D	Byte 8: attack. Bit 7 of the record marks the help of the HELP spell.
+1226	Half as much again, capped at 255.
+122F	Attack roll, kept in C.
+1233	The monster's defence roll.
+1239	Defence minus attack. A carry means the blow lands, and A already holds the damage as a negative number.
+123C	Gap under 16: a glancing blow is guaranteed.
+1240	Beyond that, bit 0 decides: even, the blow misses. This draw costs no call to the random generator.
+1251	Glancing blow: a number from 0 to the level, drawn again while it is too large.
+125D	CPL turns n into −(n + 1): the glancing blow is therefore worth 1 to level + 1.
+1268	Adds a negative number. Without a carry, the result would fall below zero: the monster dies.
+1279	B receives half of the statistic, E a quarter.
+1281	The quarter is multiplied by a random byte, and only the high byte is kept.
+1288	Total: between three quarters and the whole, give or take a point or two.
+12B9	Three bits of the monster's record give its behaviour.
+1317	The target is shown before the blow is even computed.
+1350	The gold dragon is fought on Myau's back…
+1357	…if Myau dies…
+1361	…the whole party falls with him.
+1573	Protection active: the blow is cancelled.
+158B	Bit 6 marks the TERR spell: a quarter less attack.
+1599	Same rolls as for the heroes.
+15B2	Monster's glancing blow: drawn up to the level of the character targeted…
+15BE	…then halved. The glancing blow taken therefore grows with the victim's level.
+15C2	Adding a negative number, as in $1268.
+17EF	Each computation clears the battle's boosts and bindings.
+17F6	Eight bytes per level: hit points, attack, defence, magic, experience threshold, numbers of spells.
+1808	A single bonus table for weapons, armour and shields.
+180D	The addition has no safeguard: beyond 255 it starts again from zero.
+18F2	Twelve swaps, each with a place drawn at random.
+18FC	Twelve is not a power of two: draws 12 to 15 are made again.
+5FFE	Monster number A: its record is 32 bytes long.
+606C	Maximum group size: twice the number of characters.
+6075	Size drawn until it gives an allowed value.
+60B9	The money is multiplied by the number of monsters…
+60D0	…and so is the experience, but on 16 bits only.
